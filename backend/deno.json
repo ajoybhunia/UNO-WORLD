@@ -1,0 +1,6 @@
+{
+  "tasks": {
+    "dev": "deno run --allow-net src/app/server.ts",
+    "test": "deno test --allow-net"
+  }
+}

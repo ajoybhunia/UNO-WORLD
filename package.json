@@ -1,0 +1,9 @@
+{
+  "name": "uno-fullstack",
+  "private": true,
+  "scripts": {
+    "backend": "cd backend && deno task dev",
+    "frontend": "cd frontend && npm run dev",
+    "dev": "sh ./run.sh"
+  }
+}
