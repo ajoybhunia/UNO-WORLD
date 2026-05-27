@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import HomePage from "./pages/HomePage.tsx";
 import LobbyPage from "./pages/LobbyPage.tsx";
 import GamePage from "./pages/GamePage.tsx";
+import WinScreen from "./pages/WinScreen.tsx";
 import { UnoSocket } from "./websocket/socket.ts";
-import type { GameState, Player, ServerEvent } from "../shared/types/index.ts";
+import type { GameState, Player, ServerEvent } from "../../shared/types/index.ts";
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
 const wsUrl = backendUrl.replace(/^http/, "ws") + "/ws";
 
-type Screen = "home" | "lobby" | "game";
+type Screen = "home" | "lobby" | "game" | "win";
 
 type RoomInfo = {
   roomId: string;
@@ -22,6 +23,7 @@ function App() {
   const [player, setPlayer] = useState<Player | null>(null);
   const [roomInfo, setRoomInfo] = useState<RoomInfo | null>(null);
   const [gameState, setGameState] = useState<GameState | null>(null);
+  const [winnerId, setWinnerId] = useState<string | null>(null);
 
   const socket = useMemo(() => new UnoSocket(wsUrl), []);
 
@@ -48,7 +50,7 @@ function App() {
         }
         case "PLAYER_JOINED": {
           const payload = event.payload as { player: Player; room: GameState };
-          setPlayer((current) => current ?? payload.player);
+          setPlayer((current: Player | null) => current ?? payload.player);
           setGameState(payload.room);
           setRoomInfo((info) => ({
             roomId: payload.room.roomId,
@@ -62,6 +64,7 @@ function App() {
         case "GAME_STARTED": {
           const payload = event.payload as { game: GameState };
           setGameState(payload.game);
+          setWinnerId(null);
           setScreen("game");
           setStatus("Game started.");
           break;
@@ -69,8 +72,27 @@ function App() {
         case "GAME_STATE_UPDATED": {
           const payload = event.payload as GameState;
           setGameState(payload);
+
+          // Check if someone has won (no cards in hand)
+          const winner = payload.players.find((p) => p.hand.length === 0);
+          if (winner && payload.gameStatus !== "active") {
+            setWinnerId(winner.id);
+            setScreen("win");
+            setStatus(`${winner.name} has won!`);
+          }
           break;
         }
+        case "PLAYER_CALLED_UNO": {
+            const payload = event.payload as { name: string };
+            setStatus(`${payload.name} called UNO!`);
+            break;
+          }
+        case "PLAYER_PENALIZED": {
+            const payload = event.payload as { name: string; callerName?: string };
+            const callerInfo = payload.callerName ? ` caught by ${payload.callerName}` : "";
+            setStatus(`${payload.name} was penalized${callerInfo} for not calling UNO!`);
+            break;
+          }
         case "ERROR": {
           const payload = event.payload as { message?: string };
           setStatus(payload.message ?? "An unknown error occurred.");
@@ -81,7 +103,9 @@ function App() {
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      unsubscribe();
+    };
   }, [socket]);
 
   function handleCreateRoom(name: string) {
@@ -113,13 +137,32 @@ function App() {
     socket.send({ type: "CALL_UNO" });
   }
 
+  function handlePlayAgain() {
+    // Send a message to start a new game in the same room
+    socket.send({ type: "START_GAME" });
+  }
+
+  function handleLeaveRoom() {
+    setScreen("home");
+    setPlayer(null);
+    setRoomInfo(null);
+    setGameState(null);
+    setWinnerId(null);
+    setStatus("Connecting to UNO backend...");
+  }
+
   const hostId = roomInfo?.hostId ?? gameState?.players[0]?.id ?? null;
   const playerId = player?.id ?? "";
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <main className="mx-auto max-w-6xl p-6">
-        <h1 className="mb-4 text-4xl font-bold">UNO Multiplayer</h1>
+    <div
+      className="min-h-screen"
+      style={{
+        background:
+          "linear-gradient(180deg, #0f0f0d 0%, #1a1a18 50%, #262622 100%)",
+      }}
+    >
+      <main style={{ maxWidth: "1200px", margin: "0 auto", padding: "24px" }}>
         {screen === "home" ? (
           <HomePage
             onCreateRoom={handleCreateRoom}
@@ -134,9 +177,9 @@ function App() {
             hostId={hostId}
             status={status}
             onStartGame={handleStartGame}
-            onLeaveLobby={() => setScreen("home")}
+            onLeaveLobby={handleLeaveRoom}
           />
-        ) : gameState ? (
+        ) : screen === "game" && gameState ? (
           <GamePage
             gameState={gameState}
             playerId={playerId}
@@ -145,8 +188,15 @@ function App() {
             onDrawCard={handleDrawCard}
             onCallUno={handleCallUno}
           />
+        ) : screen === "win" && gameState && winnerId ? (
+          <WinScreen
+            gameState={gameState}
+            winnerId={winnerId}
+            onPlayAgain={handlePlayAgain}
+            onLeaveRoom={handleLeaveRoom}
+          />
         ) : (
-          <p className="text-slate-300">Waiting for room information...</p>
+          <p style={{ color: "rgba(255,255,255,0.7)" }}>Loading...</p>
         )}
       </main>
     </div>

@@ -183,28 +183,65 @@ function handleCallUno(socket: WebSocket) {
 
   const player = room.game.players.find((item) => item.id === playerId);
   if (!player) return sendError(socket, "Player not found");
-  if (player.hand.length !== 1) {
-    return sendError(
-      socket,
-      "You can only call UNO when you have exactly one card",
-    );
-  }
 
-  const updatedPlayers = room.game.players.map((item) =>
-    item.id === playerId ? { ...item, hasCalledUno: true } : item
+  // Find any player who has exactly 1 card and has not called UNO yet
+  const uncalledPlayer = room.game.players.find(
+    (p) => p.hand.length === 1 && !p.hasCalledUno,
   );
 
-  const updatedGame = {
-    ...room.game,
-    players: updatedPlayers,
-  };
+  if (uncalledPlayer) {
+    if (uncalledPlayer.id === playerId) {
+      // Caller has 1 card and is calling UNO for themselves
+      const updatedPlayers = room.game.players.map((item) =>
+        item.id === playerId ? { ...item, hasCalledUno: true } : item
+      );
 
-  room.game = updatedGame;
-  store.saveRoom(roomId, room);
-  broadcastToRoom(roomId, {
-    type: "GAME_STATE_UPDATED",
-    payload: updatedGame,
-  });
+      const updatedGame = {
+        ...room.game,
+        players: updatedPlayers,
+      };
+
+      room.game = updatedGame;
+      store.saveRoom(roomId, room);
+
+      // Broadcast update & notification
+      broadcastToRoom(roomId, {
+        type: "GAME_STATE_UPDATED",
+        payload: updatedGame,
+      });
+      broadcastToRoom(roomId, {
+        type: "PLAYER_CALLED_UNO",
+        payload: { name: player.name },
+      });
+    } else {
+      // Opponent is catching uncalledPlayer!
+      try {
+        // Draw 2 penalty cards for uncalledPlayer
+        const updatedGame = drawCards(room.game, uncalledPlayer.id, 2, true, false);
+        
+        room.game = updatedGame;
+        store.saveRoom(roomId, room);
+
+        // Broadcast update & penalty notification
+        broadcastToRoom(roomId, {
+          type: "GAME_STATE_UPDATED",
+          payload: updatedGame,
+        });
+        broadcastToRoom(roomId, {
+          type: "PLAYER_PENALIZED",
+          payload: { name: uncalledPlayer.name, callerName: player.name },
+        });
+      } catch (error) {
+        return sendError(socket, (error as Error).message);
+      }
+    }
+  } else {
+    // Check if caller has 1 card but already called UNO
+    if (player.hand.length === 1 && player.hasCalledUno) {
+      return sendError(socket, "You have already called UNO!");
+    }
+    return sendError(socket, "No players to catch!");
+  }
 }
 
 function sendError(socket: WebSocket, message: string) {

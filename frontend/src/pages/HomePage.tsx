@@ -18,6 +18,7 @@ export default function HomePage({
 }: HomePageProps) {
   const [roomCode, setRoomCode] = useState("");
   const [name, setName] = useState("");
+  const [showJoinInput, setShowJoinInput] = useState(false);
 
   const initials = useMemo(() => {
     const parts = name.trim().split(" ").filter(Boolean);
@@ -29,14 +30,18 @@ export default function HomePage({
   }, [name]);
 
   return (
-    <section className="uno-screen mx-auto max-w-4xl">
+    <section className="uno-screen mx-auto max-w-md">
       <div className="uno-nav">
         <div className="uno-logo">
           <span>U</span>NO<span>·</span>Play
         </div>
-        <div className="flex items-center gap-3">
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <div className="avatar-circle">{initials}</div>
-          <span className="text-sm text-slate-400">{name || "Guest"}</span>
+          <span
+            style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}
+          >
+            {name || "Guest"}
+          </span>
         </div>
       </div>
 
@@ -63,36 +68,110 @@ export default function HomePage({
           <button
             type="button"
             className="action-card primary"
-            onClick={() => onCreateRoom(name)}
+            onClick={() => onCreateRoom(name || "Guest")}
           >
-            <div className="action-card-icon icon-red">+</div>
+            <div className="action-card-icon icon-red">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </div>
             <p className="action-card-title">Create room</p>
             <p className="action-card-desc">
-              Start a private game and invite friends with a room code.
+              Start a private game. Share the code with friends.
             </p>
           </button>
           <button
             type="button"
-            className="action-card"
-            onClick={() => onJoinRoom(name, roomCode)}
+            className={`action-card ${showJoinInput ? "primary" : ""}`}
+            onClick={() => setShowJoinInput(!showJoinInput)}
           >
-            <div className="action-card-icon icon-blue">↪</div>
+            <div className="action-card-icon icon-blue">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                <polyline points="10 17 15 12 10 7"></polyline>
+                <line x1="15" y1="12" x2="3" y2="12"></line>
+              </svg>
+            </div>
             <p className="action-card-title">Join room</p>
             <p className="action-card-desc">
-              Enter a 6-character room code and join a friend's game.
+              Enter a 6-character room code to join.
             </p>
-            <div className="mt-4">
-              <input
-                className="nickname-input"
-                value={roomCode}
-                onChange={(event) =>
-                  setRoomCode(event.target.value.toUpperCase())
-                }
-                placeholder="Room code"
-              />
-            </div>
           </button>
         </div>
+
+        {showJoinInput && (
+          <div
+            className="nickname-section"
+            style={{
+              marginTop: "4px",
+              animation: "fadeIn 0.2s ease-out",
+              border: "1px solid var(--color-blue)",
+            }}
+          >
+            <p className="nickname-label">6-Character Room Code</p>
+            <div className="nickname-row">
+              <input
+                className="nickname-input"
+                style={{ textTransform: "uppercase", fontFamily: "var(--font-mono)", letterSpacing: "0.1em" }}
+                value={roomCode}
+                onChange={(event) =>
+                  setRoomCode(event.target.value.toUpperCase().slice(0, 6))
+                }
+                placeholder="e.g. KX7P2Q"
+                maxLength={6}
+              />
+              <button
+                type="button"
+                className="uno-cta"
+                style={{
+                  height: "44px",
+                  borderRadius: "var(--border-radius-md)",
+                  padding: "0 20px",
+                  background: "#378ADD",
+                }}
+                disabled={roomCode.trim().length !== 6}
+                onClick={() => onJoinRoom(name || "Guest", roomCode)}
+              >
+                Join
+              </button>
+            </div>
+          </div>
+        )}
+
+        {status && !status.includes("Connecting") && (
+          <p
+            style={{
+              fontSize: "12px",
+              color: "#E24B4A",
+              textAlign: "center",
+              marginTop: "8px",
+              fontWeight: 500,
+            }}
+          >
+            {status}
+          </p>
+        )}
 
         <div className="recent-games">
           <p className="recent-label">Recent games</p>
@@ -100,7 +179,10 @@ export default function HomePage({
             <div key={game.code} className="recent-row">
               <span className="room-code">{game.code}</span>
               <span
-                style={{ fontSize: 13, color: "var(--color-text-secondary)" }}
+                style={{
+                  fontSize: "13px",
+                  color: "var(--color-text-secondary)",
+                }}
               >
                 {game.players}
               </span>
@@ -108,16 +190,13 @@ export default function HomePage({
                 className={`badge ${
                   game.result === "Won" ? "badge-win" : "badge-loss"
                 }`}
+                style={{ marginLeft: "6px" }}
               >
                 {game.result}
               </span>
               <span className="recent-meta">{game.time}</span>
             </div>
           ))}
-        </div>
-
-        <div className="mt-6 rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
-          {status}
         </div>
       </div>
     </section>

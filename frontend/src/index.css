@@ -9,15 +9,28 @@
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
-  --color-background-primary: #111921;
-  --color-background-secondary: #172316;
-  --color-background-tertiary: #1b2e1b;
-  --color-border-tertiary: rgba(255, 255, 255, 0.08);
-  --color-text-primary: #f8fafc;
-  --color-text-secondary: rgba(255, 255, 255, 0.65);
-  --border-radius-md: 14px;
-  --border-radius-lg: 24px;
+  --color-background-primary: #1a1a18;
+  --color-background-secondary: #2a2a27;
+  --color-background-tertiary: #262622;
+  --color-border-tertiary: rgba(255, 255, 255, 0.12);
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: rgba(255, 255, 255, 0.7);
+  --border-radius-md: 12px;
+  --border-radius-lg: 16px;
+
+  /* Color palette */
+  --color-red: #e24b4a;
+  --color-blue: #378add;
+  --color-green: #639922;
+  --color-yellow: #ef9f27;
+
+  /* Responsive card dimensions */
+  --card-w: clamp(55px, 6vw, 90px);
+  --card-h: clamp(82px, 9vw, 135px);
+  --discard-w: clamp(72px, 8vw, 120px);
+  --discard-h: clamp(108px, 12vw, 180px);
 }
+
 
 html,
 body,
@@ -28,9 +41,7 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background:
-    radial-gradient(circle at top, rgba(6, 90, 71, 0.2), transparent 26%),
-    linear-gradient(180deg, #08100d 0%, #09120f 40%, #101a16 100%);
+  background: linear-gradient(180deg, #0f0f0d 0%, #1a1a18 50%, #262622 100%);
   color: var(--color-text-primary);
 }
 
@@ -83,8 +94,21 @@ input {
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
+.catch-uno-btn {
+  background: var(--color-red);
+  color: white;
+  border: none;
+  border-radius: var(--border-radius-md);
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.catch-uno-btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 8px rgba(226,75,74,0.6);
+}
+
 .action-card {
-  flex: 1;
   min-width: 220px;
   background: var(--color-background-primary);
   border: 0.5px solid var(--color-border-tertiary);
@@ -547,8 +571,8 @@ input {
 }
 .draw-pile {
   position: relative;
-  width: 72px;
-  height: 108px;
+  width: var(--discard-w);
+  height: var(--discard-h);
   cursor: pointer;
 }
 .dp-card {
@@ -587,8 +611,8 @@ input {
   letter-spacing: 0.14em;
 }
 .disc-card {
-  width: 72px;
-  height: 108px;
+  width: var(--discard-w);
+  height: var(--discard-h);
   border-radius: 10px;
   background: #639922;
   border: 1.5px solid #3b6d11;
@@ -688,8 +712,8 @@ input {
   flex-wrap: wrap;
 }
 .hc {
-  width: 58px;
-  height: 88px;
+  width: var(--card-w);
+  height: var(--card-h);
   border-radius: 9px;
   border: 1.5px solid rgba(0, 0, 0, 0.22);
   display: flex;
