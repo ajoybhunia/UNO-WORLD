@@ -1,0 +1,211 @@
+
+<style>
+* { box-sizing: border-box; }
+.game-wrap { font-family: var(--font-sans); background: #1b2e1b; border-radius: var(--border-radius-lg); overflow: hidden; }
+.game-topbar { background: rgba(0,0,0,0.4); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+.game-logo { font-size: 15px; font-weight: 500; color: white; }
+.game-logo span { color: #E24B4A; }
+.turn-pill { background: rgba(93,202,165,0.15); border: 0.5px solid rgba(93,202,165,0.4); border-radius: 20px; padding: 5px 12px; font-size: 12px; color: #5DCAA5; display: flex; align-items: center; gap: 6px; }
+.turn-dot { width: 6px; height: 6px; border-radius: 50%; background: #5DCAA5; }
+.dir-badge { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+/* opponents */
+.opponents { display: flex; justify-content: center; gap: 12px; padding: 14px 20px 8px; }
+.opp { background: rgba(0,0,0,0.28); border: 0.5px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 100px; flex: 1; }
+.opp.active-p { border-color: rgba(93,202,165,0.5); background: rgba(93,202,165,0.08); }
+.opp-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; }
+.av-r { background: #FCEBEB; color: #A32D2D; }
+.av-b { background: #E6F1FB; color: #185FA5; }
+.av-g { background: #EAF3DE; color: #3B6D11; }
+.opp-nm { font-size: 11px; color: rgba(255,255,255,0.7); font-weight: 500; }
+.card-backs { display: flex; gap: 2px; }
+.cb { width: 10px; height: 15px; border-radius: 2px; background: #E24B4A; border: 0.5px solid rgba(0,0,0,0.3); }
+.cb.bl { background: #378ADD; }
+.cb.gn { background: #639922; }
+.opp-ct { font-size: 10px; color: rgba(255,255,255,0.4); }
+.uno-flag { background: #E24B4A; border-radius: 3px; padding: 1px 5px; font-size: 9px; color: white; font-weight: 500; }
+
+/* center */
+.table-center { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 12px 20px; }
+.pile-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pile-lbl { font-size: 10px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* draw pile */
+.draw-pile { position: relative; width: 72px; height: 108px; cursor: pointer; }
+.dp-card { position: absolute; inset: 0; border-radius: 10px; background: #C1121F; border: 1px solid #7B0D12; }
+.dp-card:nth-child(1) { transform: rotate(-3deg) translate(-2px, 2px); }
+.dp-card:nth-child(2) { transform: rotate(1.5deg) translate(1px, 0); }
+.dp-card.top { transform: none; z-index: 3; display: flex; align-items: center; justify-content: center; }
+.dp-inner { border: 1.5px solid rgba(255,255,255,0.25); border-radius: 7px; position: absolute; inset: 7px; display: flex; align-items: center; justify-content: center; }
+.dp-label { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.75); letter-spacing: 2px; }
+
+/* discard pile — clean single card */
+.disc-card { width: 72px; height: 108px; border-radius: 10px; background: #639922; border: 1.5px solid #3B6D11; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.disc-oval { position: absolute; width: 46px; height: 70px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.2); }
+.disc-val { font-size: 30px; font-weight: 500; color: white; line-height: 1; position: relative; z-index: 1; }
+.disc-corner { position: absolute; font-size: 11px; font-weight: 500; color: white; }
+.disc-tl { top: 6px; left: 8px; }
+.disc-br { bottom: 6px; right: 8px; }
+
+/* center info */
+.center-info { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.stack-badge { background: #E24B4A; color: white; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px; }
+.color-row { display: flex; align-items: center; gap: 6px; }
+.color-dot { width: 18px; height: 18px; border-radius: 50%; background: #639922; border: 2px solid rgba(255,255,255,0.35); }
+.color-name { font-size: 11px; color: rgba(255,255,255,0.45); }
+
+/* hand */
+.hand-section { padding: 8px 18px 16px; }
+.hand-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.hand-title { font-size: 12px; color: rgba(255,255,255,0.45); }
+.uno-cta { background: #E24B4A; border: none; border-radius: 20px; padding: 6px 16px; font-size: 12px; font-weight: 500; color: white; font-family: var(--font-sans); cursor: pointer; }
+.cards-row { display: flex; gap: 8px; justify-content: center; align-items: flex-end; flex-wrap: wrap; }
+
+/* hand card — clean proportional design */
+.hc { width: 58px; height: 88px; border-radius: 9px; border: 1.5px solid rgba(0,0,0,0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: transform 0.12s; flex-shrink: 0; }
+.hc:hover { transform: translateY(-12px); }
+.hc.dim { opacity: 0.42; filter: saturate(0.6); cursor: default; }
+.hc.dim:hover { transform: none; }
+.hc-v { font-size: 22px; font-weight: 500; color: white; line-height: 1; }
+.hc-tl { position: absolute; top: 5px; left: 7px; font-size: 10px; font-weight: 500; color: white; line-height: 1; }
+.hc-br { position: absolute; bottom: 5px; right: 7px; font-size: 10px; font-weight: 500; color: white; line-height: 1; transform: rotate(180deg); }
+.hc-oval { position: absolute; width: 36px; height: 56px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); }
+.hc-wild { background: #2C2C2A; border-color: #555; }
+.hc-wild-pie { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; position: relative; }
+.hc-wild-pie::before { content:''; position:absolute; inset:0; background: conic-gradient(#E24B4A 0 90deg, #EF9F27 90deg 180deg, #639922 180deg 270deg, #378ADD 270deg 360deg); }
+.hc-wild-core { position:absolute; width:12px; height:12px; background:#2C2C2A; border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); z-index:2; }
+.playable-ring { box-shadow: 0 0 0 2px rgba(255,255,255,0.55); }
+
+/* bottom bar */
+.btm { background: rgba(0,0,0,0.35); border-top: 0.5px solid rgba(255,255,255,0.06); padding: 9px 18px; display: flex; align-items: center; justify-content: space-between; }
+.my-row { display: flex; align-items: center; gap: 8px; }
+.my-av { width: 26px; height: 26px; border-radius: 50%; background: #E6F1FB; font-size: 10px; font-weight: 500; color: #185FA5; display: flex; align-items: center; justify-content: center; }
+.yt-lbl { font-size: 13px; font-weight: 500; color: #5DCAA5; }
+.hint-lbl { font-size: 11px; color: rgba(255,255,255,0.3); }
+.rnd-lbl { font-size: 11px; color: rgba(255,255,255,0.35); }
+</style>
+
+<div class="game-wrap">
+  <div class="game-topbar">
+    <div class="game-logo"><span>U</span>NO<span>·</span>Play</div>
+    <div class="turn-pill"><span class="turn-dot"></span>Your turn</div>
+    <div class="dir-badge">↻ Clockwise</div>
+  </div>
+
+  <div class="opponents">
+    <div class="opp">
+      <div class="opp-av av-r">MK</div>
+      <span class="opp-nm">Mika K.</span>
+      <div class="card-backs"><div class="cb"></div><div class="cb"></div><div class="cb bl"></div><div class="cb"></div></div>
+      <span class="opp-ct">4 cards</span>
+    </div>
+    <div class="opp active-p">
+      <div class="opp-av av-b">JL</div>
+      <span class="opp-nm" style="color:white">Jake L.</span>
+      <div class="card-backs"><div class="cb gn"></div><div class="cb bl"></div></div>
+      <span class="uno-flag">UNO!</span>
+    </div>
+    <div class="opp">
+      <div class="opp-av av-g">SR</div>
+      <span class="opp-nm">Sara R.</span>
+      <div class="card-backs"><div class="cb bl"></div><div class="cb"></div><div class="cb bl"></div><div class="cb gn"></div><div class="cb"></div><div class="cb bl"></div></div>
+      <span class="opp-ct">6 cards</span>
+    </div>
+  </div>
+
+  <div class="table-center">
+    <div class="pile-wrap">
+      <div class="draw-pile">
+        <div class="dp-card"></div>
+        <div class="dp-card"></div>
+        <div class="dp-card top">
+          <div class="dp-inner"><span class="dp-label">UNO</span></div>
+        </div>
+      </div>
+      <span class="pile-lbl">Draw pile</span>
+    </div>
+
+    <div class="center-info">
+      <div class="stack-badge">+2 pending</div>
+      <div class="color-row">
+        <div class="color-dot"></div>
+        <span class="color-name">Green active</span>
+      </div>
+    </div>
+
+    <div class="pile-wrap">
+      <div class="disc-card">
+        <div class="disc-oval"></div>
+        <span class="disc-tl">+2</span>
+        <span class="disc-val">+2</span>
+        <span class="disc-br">+2</span>
+      </div>
+      <span class="pile-lbl">Discard pile</span>
+    </div>
+  </div>
+
+  <div class="hand-section">
+    <div class="hand-top">
+      <span class="hand-title">Your hand · 7 cards</span>
+      <button class="uno-cta">Call UNO!</button>
+    </div>
+    <div class="cards-row">
+      <!-- Red +2 — playable (matches +2 on discard) -->
+      <div class="hc playable-ring" style="background:#E24B4A;border-color:#A32D2D">
+        <div class="hc-oval"></div>
+        <span class="hc-tl">+2</span>
+        <span class="hc-v" style="font-size:16px">+2</span>
+        <span class="hc-br">+2</span>
+      </div>
+      <!-- Green 7 — playable (green matches) -->
+      <div class="hc playable-ring" style="background:#639922;border-color:#3B6D11">
+        <div class="hc-oval"></div>
+        <span class="hc-tl">7</span>
+        <span class="hc-v">7</span>
+        <span class="hc-br">7</span>
+      </div>
+      <!-- Blue 3 — not playable -->
+      <div class="hc dim" style="background:#378ADD;border-color:#185FA5">
+        <div class="hc-oval"></div>
+        <span class="hc-tl">3</span>
+        <span class="hc-v">3</span>
+        <span class="hc-br">3</span>
+      </div>
+      <!-- Yellow reverse — not playable -->
+      <div class="hc dim" style="background:#EF9F27;border-color:#BA7517">
+        <div class="hc-oval"></div>
+        <span class="hc-tl">⇄</span>
+        <span class="hc-v" style="font-size:18px">⇄</span>
+        <span class="hc-br">⇄</span>
+      </div>
+      <!-- Wild — always playable -->
+      <div class="hc hc-wild playable-ring">
+        <div class="hc-wild-pie"><div class="hc-wild-core"></div></div>
+        <span style="font-size:9px;color:rgba(255,255,255,0.65);margin-top:5px;font-weight:500">WILD</span>
+      </div>
+      <!-- Green 1 — not playable (stacking active, must play +2 or Wild) -->
+      <div class="hc dim" style="background:#639922;border-color:#3B6D11">
+        <div class="hc-oval"></div>
+        <span class="hc-tl">1</span>
+        <span class="hc-v">1</span>
+        <span class="hc-br">1</span>
+      </div>
+      <!-- Red 0 — playable (+2 stack) -->
+      <div class="hc playable-ring" style="background:#E24B4A;border-color:#A32D2D">
+        <div class="hc-oval"></div>
+        <span class="hc-tl">0</span>
+        <span class="hc-v">0</span>
+        <span class="hc-br">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="btm">
+    <div class="my-row">
+      <div class="my-av">JL</div>
+      <span class="yt-lbl">Your turn</span>
+    </div>
+    <span class="hint-lbl">Bright = playable · Drag or tap to play</span>
+    <span class="rnd-lbl">Round 2 · 3</span>
+  </div>
+</div>

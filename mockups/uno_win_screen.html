@@ -1,0 +1,173 @@
+
+<style>
+* { box-sizing: border-box; }
+.win-wrap { font-family: var(--font-sans); background: var(--color-background-primary); border-radius: var(--border-radius-lg); overflow: hidden; }
+
+/* hero — dark table with confetti cards scattered */
+.win-hero { background: #111f11; position: relative; padding: 36px 24px 32px; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+
+/* scattered background cards */
+.bg-card { position: absolute; border-radius: 8px; opacity: 0.18; }
+
+.trophy-ring { width: 80px; height: 80px; border-radius: 50%; background: rgba(239,159,39,0.15); border: 1.5px solid rgba(239,159,39,0.35); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; position: relative; z-index: 2; }
+.trophy-inner { font-size: 36px; line-height: 1; }
+.win-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(239,159,39,0.7); margin: 0 0 6px; position: relative; z-index: 2; }
+.win-name { font-size: 28px; font-weight: 500; color: white; margin: 0 0 6px; position: relative; z-index: 2; }
+.win-sub { font-size: 13px; color: rgba(255,255,255,0.45); margin: 0; position: relative; z-index: 2; max-width: 280px; text-align: center; line-height: 1.5; }
+
+/* stat pills row */
+.win-stats { display: flex; gap: 10px; justify-content: center; margin-top: 20px; position: relative; z-index: 2; }
+.win-stat { background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 16px; text-align: center; }
+.ws-val { font-size: 20px; font-weight: 500; color: white; margin: 0 0 2px; }
+.ws-lbl { font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.06em; margin: 0; }
+
+/* podium section */
+.podium-section { padding: 20px 24px 0; }
+.section-lbl { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 14px; }
+
+.podium-row { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-bottom: 0; }
+.pod { display: flex; flex-direction: column; align-items: center; }
+.pod-av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+.pod-nm { font-size: 12px; font-weight: 500; margin-bottom: 4px; text-align: center; }
+.pod-pts { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.pod-block { border-radius: 6px 6px 0 0; display: flex; align-items: center; justify-content: center; width: 80px; }
+.pod-rank { font-size: 18px; font-weight: 500; color: white; }
+
+/* scores table */
+.scores-table { padding: 0 24px; margin-top: 18px; }
+.score-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.score-row:last-child { border-bottom: none; }
+.sc-rank { width: 20px; font-size: 13px; font-weight: 500; color: var(--color-text-secondary); flex-shrink: 0; text-align: center; }
+.sc-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+.av-r { background: #FCEBEB; color: #A32D2D; }
+.av-b { background: #E6F1FB; color: #185FA5; }
+.av-g { background: #EAF3DE; color: #3B6D11; }
+.sc-name { flex: 1; font-size: 13px; font-weight: 500; }
+.you-chip { font-size: 10px; background: var(--color-background-secondary); color: var(--color-text-secondary); padding: 1px 5px; border-radius: 3px; margin-left: 5px; font-weight: 400; }
+.sc-cards { font-size: 12px; color: var(--color-text-secondary); min-width: 52px; text-align: right; }
+.sc-pts { font-size: 14px; font-weight: 500; min-width: 52px; text-align: right; }
+
+/* progress bar */
+.progress-section { padding: 14px 24px 0; }
+.prog-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.prog-lbl { font-size: 11px; color: var(--color-text-secondary); }
+.prog-bar { height: 8px; border-radius: 4px; background: var(--color-background-secondary); overflow: hidden; margin-bottom: 4px; }
+.prog-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #E24B4A, #EF9F27); }
+.prog-note { font-size: 11px; color: var(--color-text-secondary); }
+
+/* actions */
+.win-actions { display: flex; gap: 10px; padding: 18px 24px 22px; }
+.btn-next { flex: 2; padding: 13px; border-radius: var(--border-radius-lg); border: none; background: #E24B4A; color: white; font-size: 14px; font-weight: 500; font-family: var(--font-sans); cursor: pointer; }
+.btn-leave { flex: 1; padding: 13px; border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-secondary); font-size: 14px; font-family: var(--font-sans); cursor: pointer; }
+</style>
+
+<div class="win-wrap">
+  <div class="win-hero">
+    <!-- scattered bg cards -->
+    <div class="bg-card" style="width:52px;height:78px;background:#E24B4A;top:-8px;left:30px;transform:rotate(-18deg)"></div>
+    <div class="bg-card" style="width:44px;height:66px;background:#378ADD;top:10px;left:80px;transform:rotate(-6deg)"></div>
+    <div class="bg-card" style="width:52px;height:78px;background:#EF9F27;top:-12px;right:40px;transform:rotate(20deg)"></div>
+    <div class="bg-card" style="width:44px;height:66px;background:#639922;top:8px;right:88px;transform:rotate(8deg)"></div>
+    <div class="bg-card" style="width:38px;height:58px;background:#E24B4A;bottom:10px;left:16px;transform:rotate(-30deg)"></div>
+    <div class="bg-card" style="width:38px;height:58px;background:#378ADD;bottom:6px;right:20px;transform:rotate(25deg)"></div>
+
+    <div class="trophy-ring">
+      <span class="trophy-inner">🏆</span>
+    </div>
+    <p class="win-eyebrow">Round winner</p>
+    <p class="win-name">Mika K.</p>
+    <p class="win-sub">Went out with a Draw Two — and nobody could stack back!</p>
+
+    <div class="win-stats">
+      <div class="win-stat">
+        <p class="ws-val">174</p>
+        <p class="ws-lbl">Total pts</p>
+      </div>
+      <div class="win-stat">
+        <p class="ws-val">+87</p>
+        <p class="ws-lbl">This round</p>
+      </div>
+      <div class="win-stat">
+        <p class="ws-val">2</p>
+        <p class="ws-lbl">Rounds won</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- podium -->
+  <div class="podium-section">
+    <p class="section-lbl">This round</p>
+    <div class="podium-row">
+      <!-- 2nd -->
+      <div class="pod">
+        <div class="pod-av av-b">JL</div>
+        <p class="pod-nm" style="color:var(--color-text-primary)">Jake L.</p>
+        <p class="pod-pts">91 pts</p>
+        <div class="pod-block" style="height:48px;background:#378ADD">
+          <span class="pod-rank">2</span>
+        </div>
+      </div>
+      <!-- 1st — tallest -->
+      <div class="pod">
+        <div class="pod-av" style="background:#FAEEDA;color:#854F0B;width:40px;height:40px;font-size:14px;border:1.5px solid #EF9F27">MK</div>
+        <p class="pod-nm" style="font-size:13px;color:var(--color-text-primary)">Mika K.</p>
+        <p class="pod-pts" style="color:#BA7517;font-weight:500">174 pts</p>
+        <div class="pod-block" style="height:72px;background:#E24B4A">
+          <span class="pod-rank" style="font-size:22px">1</span>
+        </div>
+      </div>
+      <!-- 3rd -->
+      <div class="pod">
+        <div class="pod-av av-g">SR</div>
+        <p class="pod-nm" style="color:var(--color-text-primary)">Sara R.</p>
+        <p class="pod-pts">44 pts</p>
+        <div class="pod-block" style="height:32px;background:#639922">
+          <span class="pod-rank">3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- score breakdown -->
+  <div class="scores-table">
+    <div style="height:0.5px;background:var(--color-border-tertiary);margin-bottom:12px;"></div>
+    <div class="score-row">
+      <span class="sc-rank" style="color:#BA7517">1</span>
+      <div class="sc-av av-r">MK</div>
+      <span class="sc-name">Mika K.</span>
+      <span class="sc-cards">0 cards</span>
+      <span class="sc-pts" style="color:#BA7517">+87 pts</span>
+    </div>
+    <div class="score-row">
+      <span class="sc-rank">2</span>
+      <div class="sc-av av-b">JL</div>
+      <span class="sc-name">Jake L.<span class="you-chip">You</span></span>
+      <span class="sc-cards">2 cards · 14 pts</span>
+      <span class="sc-pts">+0</span>
+    </div>
+    <div class="score-row">
+      <span class="sc-rank">3</span>
+      <div class="sc-av av-g">SR</div>
+      <span class="sc-name">Sara R.</span>
+      <span class="sc-cards">6 cards · 73 pts</span>
+      <span class="sc-pts">+0</span>
+    </div>
+  </div>
+
+  <!-- progress to 500 -->
+  <div class="progress-section">
+    <div class="prog-header">
+      <span class="prog-lbl">Mika K. progress to 500 pts</span>
+      <span class="prog-lbl" style="font-weight:500;color:var(--color-text-primary)">174 / 500</span>
+    </div>
+    <div class="prog-bar">
+      <div class="prog-fill" style="width:34.8%"></div>
+    </div>
+    <p class="prog-note">326 pts away from winning the game</p>
+  </div>
+
+  <div class="win-actions">
+    <button class="btn-next">▶ Start next round</button>
+    <button class="btn-leave">Leave</button>
+  </div>
+</div>

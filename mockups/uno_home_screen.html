@@ -1,0 +1,82 @@
+
+<style>
+.uno-screen { font-family: var(--font-sans); background: var(--color-background-tertiary); border-radius: var(--border-radius-lg); padding: 0; overflow: hidden; }
+.uno-nav { background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+.uno-logo { font-size: 22px; font-weight: 500; letter-spacing: -0.5px; }
+.uno-logo span { color: #E24B4A; }
+.uno-body { padding: 40px 24px; max-width: 420px; margin: 0 auto; }
+.uno-headline { font-size: 22px; font-weight: 500; margin: 0 0 6px; }
+.uno-sub { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 32px; }
+.uno-card-row { display: flex; gap: 14px; margin-bottom: 16px; }
+.action-card { flex: 1; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 20px 18px; cursor: pointer; transition: border-color 0.15s; }
+.action-card.primary { border-color: #E24B4A; border-width: 1.5px; }
+.action-card-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 18px; }
+.icon-red { background: #FCEBEB; color: #E24B4A; }
+.icon-blue { background: #E6F1FB; color: #378ADD; }
+.action-card-title { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+.action-card-desc { font-size: 12px; color: var(--color-text-secondary); margin: 0; line-height: 1.5; }
+.nickname-section { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 18px; margin-bottom: 16px; }
+.nickname-label { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 8px; }
+.nickname-row { display: flex; gap: 8px; align-items: center; }
+.nickname-input { flex: 1; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 12px; font-size: 14px; color: var(--color-text-primary); font-family: var(--font-sans); }
+.avatar-circle { width: 36px; height: 36px; border-radius: 50%; background: #FCEBEB; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #A32D2D; flex-shrink: 0; }
+.recent-games { margin-top: 8px; }
+.recent-label { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 10px; }
+.recent-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 0.5px solid var(--color-border-tertiary); }
+.room-code { font-size: 13px; font-weight: 500; font-family: var(--font-mono); background: var(--color-background-secondary); padding: 3px 7px; border-radius: 4px; color: var(--color-text-primary); }
+.recent-meta { font-size: 12px; color: var(--color-text-secondary); margin-left: auto; }
+.badge { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+.badge-win { background: #EAF3DE; color: #3B6D11; }
+.badge-loss { background: #FCEBEB; color: #A32D2D; }
+</style>
+
+<div class="uno-screen">
+  <div class="uno-nav">
+    <div class="uno-logo"><span>U</span>NO<span>·</span>Play</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="avatar-circle">MK</div>
+      <span style="font-size:13px;color:var(--color-text-secondary);">Mika K.</span>
+    </div>
+  </div>
+  <div class="uno-body">
+    <p class="uno-headline">Ready to play?</p>
+    <p class="uno-sub">Create a private room or join a friend's game.</p>
+
+    <div class="nickname-section">
+      <p class="nickname-label">Your nickname</p>
+      <div class="nickname-row">
+        <div class="avatar-circle">MK</div>
+        <input class="nickname-input" value="Mika K." readonly />
+      </div>
+    </div>
+
+    <div class="uno-card-row">
+      <div class="action-card primary">
+        <div class="action-card-icon icon-red"><i class="ti ti-plus" aria-hidden="true"></i></div>
+        <p class="action-card-title">Create room</p>
+        <p class="action-card-desc">Start a private game. Share the code with friends.</p>
+      </div>
+      <div class="action-card">
+        <div class="action-card-icon icon-blue"><i class="ti ti-door-enter" aria-hidden="true"></i></div>
+        <p class="action-card-title">Join room</p>
+        <p class="action-card-desc">Enter a 6-character room code to join.</p>
+      </div>
+    </div>
+
+    <div class="recent-games">
+      <p class="recent-label">Recent games</p>
+      <div class="recent-row">
+        <span class="room-code">KX7P2Q</span>
+        <span style="font-size:13px;color:var(--color-text-secondary);">4 players</span>
+        <span class="badge badge-win" style="margin-left:6px">Won</span>
+        <span class="recent-meta">2 hr ago</span>
+      </div>
+      <div class="recent-row">
+        <span class="room-code">RB3M9Z</span>
+        <span style="font-size:13px;color:var(--color-text-secondary);">3 players</span>
+        <span class="badge badge-loss" style="margin-left:6px">Lost</span>
+        <span class="recent-meta">Yesterday</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -39,6 +39,8 @@ export async function handleClientEvent(socket: WebSocket, event: ClientEvent) {
       );
     case "DRAW_CARD":
       return handleDrawCard(socket);
+    case "CALL_UNO":
+      return handleCallUno(socket);
     default:
       return sendError(socket, "Unsupported event type");
   }
@@ -167,6 +169,42 @@ function handleDrawCard(socket: WebSocket) {
   } catch (error) {
     sendError(socket, (error as Error).message);
   }
+}
+
+function handleCallUno(socket: WebSocket) {
+  const roomId = getRoomIdForSocket(socket);
+  const playerId = getPlayerIdForSocket(socket);
+  if (!roomId || !playerId) {
+    return sendError(socket, "Not connected to any room");
+  }
+
+  const room = store.getRoom(roomId);
+  if (!room) return sendError(socket, "Room not found");
+
+  const player = room.game.players.find((item) => item.id === playerId);
+  if (!player) return sendError(socket, "Player not found");
+  if (player.hand.length !== 1) {
+    return sendError(
+      socket,
+      "You can only call UNO when you have exactly one card",
+    );
+  }
+
+  const updatedPlayers = room.game.players.map((item) =>
+    item.id === playerId ? { ...item, hasCalledUno: true } : item
+  );
+
+  const updatedGame = {
+    ...room.game,
+    players: updatedPlayers,
+  };
+
+  room.game = updatedGame;
+  store.saveRoom(roomId, room);
+  broadcastToRoom(roomId, {
+    type: "GAME_STATE_UPDATED",
+    payload: updatedGame,
+  });
 }
 
 function sendError(socket: WebSocket, message: string) {

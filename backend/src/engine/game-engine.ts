@@ -98,8 +98,10 @@ export function drawCards(
   state: GameState,
   playerId: string,
   count = 1,
+  bypassTurnCheck = false,
+  advanceTurn = true,
 ): GameState {
-  if (state.currentPlayerId !== playerId) {
+  if (!bypassTurnCheck && state.currentPlayerId !== playerId) {
     throw new Error("It is not your turn");
   }
 
@@ -116,9 +118,17 @@ export function drawCards(
     hand.push(card);
   }
 
-  const nextPlayer = advancePlayerId(nextState, playerId, 1);
-  return {
+  const updatedState = {
     ...withPlayerHand(nextState, playerId, hand),
+  };
+
+  if (!advanceTurn) {
+    return updatedState;
+  }
+
+  const nextPlayer = advancePlayerId(updatedState, playerId, 1);
+  return {
+    ...updatedState,
     currentPlayerId: nextPlayer,
   };
 }
@@ -185,6 +195,7 @@ export function playCard(
       ? {
         ...item,
         hand: item.hand.filter((cardItem) => cardItem.id !== cardId),
+        hasCalledUno: item.hand.length - 1 === 1 ? false : item.hasCalledUno,
       }
       : item
   );
@@ -217,7 +228,7 @@ export function playCard(
   if (card.type === "draw_two") {
     const targetId = advancePlayerId(nextState, playerId, 1);
     if (targetId) {
-      nextState = drawCards(nextState, targetId, 2);
+      nextState = drawCards(nextState, targetId, 2, true, false);
     }
     steps = 2;
   }
@@ -225,7 +236,7 @@ export function playCard(
   if (card.type === "wild_draw_four") {
     const targetId = advancePlayerId(nextState, playerId, 1);
     if (targetId) {
-      nextState = drawCards(nextState, targetId, 4);
+      nextState = drawCards(nextState, targetId, 4, true, false);
     }
     steps = 2;
   }

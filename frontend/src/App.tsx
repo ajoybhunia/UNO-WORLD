@@ -93,7 +93,7 @@ function App() {
       type: "JOIN_ROOM",
       payload: { name: name || "Guest", code },
     });
-    setRoomInfo((info) => ({ ...info, code } as RoomInfo));
+    setRoomInfo((info) => ({ ...info, code }) as RoomInfo);
     setStatus(`Joining room ${code}...`);
   }
 
@@ -109,6 +109,10 @@ function App() {
     socket.send({ type: "DRAW_CARD" });
   }
 
+  function handleCallUno() {
+    socket.send({ type: "CALL_UNO" });
+  }
+
   const hostId = roomInfo?.hostId ?? gameState?.players[0]?.id ?? null;
   const playerId = player?.id ?? "";
 
@@ -116,36 +120,34 @@ function App() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <main className="mx-auto max-w-6xl p-6">
         <h1 className="mb-4 text-4xl font-bold">UNO Multiplayer</h1>
-        {screen === "home"
-          ? (
-            <HomePage
-              onCreateRoom={handleCreateRoom}
-              onJoinRoom={handleJoinRoom}
-              status={status}
-            />
-          )
-          : screen === "lobby"
-          ? (
-            <LobbyPage
-              roomCode={roomInfo?.code ?? ""}
-              players={gameState?.players ?? []}
-              playerId={playerId}
-              hostId={hostId}
-              status={status}
-              onStartGame={handleStartGame}
-            />
-          )
-          : gameState
-          ? (
-            <GamePage
-              gameState={gameState}
-              playerId={playerId}
-              status={status}
-              onPlayCard={handlePlayCard}
-              onDrawCard={handleDrawCard}
-            />
-          )
-          : <p className="text-slate-300">Waiting for room information...</p>}
+        {screen === "home" ? (
+          <HomePage
+            onCreateRoom={handleCreateRoom}
+            onJoinRoom={handleJoinRoom}
+            status={status}
+          />
+        ) : screen === "lobby" ? (
+          <LobbyPage
+            roomCode={roomInfo?.code ?? ""}
+            players={gameState?.players ?? []}
+            playerId={playerId}
+            hostId={hostId}
+            status={status}
+            onStartGame={handleStartGame}
+            onLeaveLobby={() => setScreen("home")}
+          />
+        ) : gameState ? (
+          <GamePage
+            gameState={gameState}
+            playerId={playerId}
+            status={status}
+            onPlayCard={handlePlayCard}
+            onDrawCard={handleDrawCard}
+            onCallUno={handleCallUno}
+          />
+        ) : (
+          <p className="text-slate-300">Waiting for room information...</p>
+        )}
       </main>
     </div>
   );
